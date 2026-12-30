@@ -125,6 +125,14 @@ input[aria-invalid=true]{border-color:#c64351}
 .share-steps li::before{content:counter(share-step);color:#9c5d43;background:#f4dfc5;border-radius:8px;width:27px;height:27px;display:grid;place-items:center;font-weight:700;flex:none}
 .share-steps li>div{flex:1;min-width:0}.share-steps strong{font-size:14px}.share-steps p{font-size:12px;color:var(--muted);margin:4px 0}
 .share-steps .button{width:100%;margin-top:8px;font-size:14px}
+.photo-dialog .dialog-head{align-items:flex-start;margin-bottom:12px}
+.photo-dialog #photoInstructions{font-size:14px;font-weight:700;color:var(--red-dark)}
+.photo-preview{display:flex;justify-content:center;align-items:center}
+.photo-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:47vh;max-height:47dvh;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.photo-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:10px 0}
+.photo-dialog .full{min-height:45px;font-size:14px}
+.photo-download{display:block;margin:5px auto;text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:36px}
+
 .full{width:100%;margin-top:10px}
 .shuffle-mask{position:absolute;inset:0;background:#66162f66;display:grid;place-items:center;backdrop-filter:blur(3px)}
 .shuffle-card{display:grid;place-items:center;gap:12px;padding:23px 27px;border-radius:20px;background:#fff9ed;color:var(--red-dark);box-shadow:0 7px 24px #6b20315b;font-size:16px}

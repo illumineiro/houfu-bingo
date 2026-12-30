@@ -11,7 +11,7 @@ BOOTH: https://illumineiro.booth.pm/
 2. 目標を1つずつ入力して「追加」。ランダムな空きマスに入ります。
 3. 入力済みのマスをタップするか、登録済みの目標一覧の「編集」で内容を修正できます。
 4. 必要ならシャッフルし、FREEマスに好きな画像を登録して範囲を調整します。
-5. 「PNG画像を保存」で900×1080pxの画像を保存。「カードをシェア」または「Xで投稿する」から投稿へ進めます。
+5. 「PNG画像を保存」で900×1080pxの画像を保存（スマートフォンでは保存用画像を表示して長押し、または共有メニューを利用）。「カードをシェア」または「Xで投稿する」から投稿へ進めます。
 
 - タイトルは自動設定（12月は翌年、1〜11月はその年）。
 - 半角・全角スペースでマス内の改行位置を指定できます。
@@ -20,6 +20,14 @@ BOOTH: https://illumineiro.booth.pm/
 - スマートフォンではヘッダー、マス数選択、カードプレビュー、目標入力、シャッフル・画像選択、保存・共有、登録済みの目標、フッターの順に表示されます。カードと入力欄はスクロール途中から画面上部に追従します。目標がすべて埋まると入力欄が非表示になり、保存・共有ボタンがカードの下に追従します。目標の削除やマス数変更で空きができると入力欄に戻ります。キーボード表示中はカード表示の大きさを調整します。
 - マス数を変更しても、入る範囲の目標とFREE画像は保持します。5×5から3×3で9項目以上の場合は、先頭8項目を残す確認が表示されます。3×3の長い目標が5×5の制限を超える場合は、短くしてから変更してください。
 - 編集データの保存・ログイン・OBS連携・達成管理・デザイン切り替えはありません。ページを閉じたり再読み込みしたりすると未保存の内容は失われます。
+
+## スマートフォンの画像保存
+
+- iPhone・iPad：「PNG画像を保存」→ 表示された画像を長押し → 「写真に保存」または「画像を保存」など、端末の画像保存メニューを選択します。
+- Android：「PNG画像を保存」→ 表示された画像を長押し → 「画像を保存」または「画像をダウンロード」などを選択。ギャラリーに表示されない場合は、Googleフォトの「コレクション」→「このデバイス上」などから端末のダウンロードフォルダを確認します。
+- ファイル共有に対応したブラウザには「共有メニューから保存」も表示します。画像だけをOSに渡すため、写真へ保存できる項目があれば選択できます。
+- Webサイトから写真ライブラリへの直接書き込みや、OSの保存先の強制指定、長押し操作で保存されたかどうかの検知はできません。メニュー名・保存先は端末やブラウザに依存します。保存後は写真アプリ等で確認してください。長押しで保存した場合でも、ページを離れる際の未保存警告が表示されることがあります。
+- 「ファイルとしてダウンロード」は通常のファイル保存の代替手段です。PCでは以前と同じように、PNG画像を直接ダウンロードします。
 
 ## Xへの投稿と共有
 
@@ -37,21 +45,21 @@ BOOTH: https://illumineiro.booth.pm/
 2. このZIPを解凍し、解凍したフォルダの**中身**をリポジトリのルートにアップロード／コミットします。
 3. リポジトリの Settings → Pages に進みます。
 4. Build and deployment の Source で Deploy from a branch を選択し、main / (root) を指定して保存します。
-5. 公開URL（例：https://YOUR-ACCOUNT.github.io/houfu-bingo/）でアクセスします。
+5. 公開URL：https://illumineiro.github.io/houfu-bingo/ でアクセスします。
 
 サブディレクトリ公開に対応するよう、HTML・CSS・JS内のアセット参照は相対パスにしています。
 Node.js・npm・サーバー側コードは不要です。本サービスは無料の静的Webツールとして公開してください。
 
-### SNSのリンクプレビュー設定（公開URL決定後）
+### SNSのリンクプレビュー設定（設定済み）
 
 assets/og-card.png（1200×630px）のOGP用画像を同梱しています。
-公開先URLの確定後、index.html の head 内に以下のように**実際の公開URL**を入れてください。
+index.html の head 内には公開URLに対応する以下のOGP設定を追加済みです。
 
-    <meta property="og:url" content="https://YOUR-ACCOUNT.github.io/houfu-bingo/">
-    <meta property="og:image" content="https://YOUR-ACCOUNT.github.io/houfu-bingo/assets/og-card.png">
+    <meta property="og:url" content="https://illumineiro.github.io/houfu-bingo/">
+    <meta property="og:image" content="https://illumineiro.github.io/houfu-bingo/assets/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta name="twitter:image" content="https://YOUR-ACCOUNT.github.io/houfu-bingo/assets/og-card.png">
+    <meta name="twitter:image" content="https://illumineiro.github.io/houfu-bingo/assets/og-card.png">
 
 OGP画像はサービス紹介用の固定画像（2027年のサンプル）です。翌年以降は必要に応じて差し替えてください。利用者が作成した個別のカード画像はサーバーへアップロードしません。
 
@@ -86,7 +94,7 @@ http://localhost:8000/ で確認できます。ただし、実際のファイル
 
 ## 公開前チェックリスト
 
-- スマートフォン（iOS Safari・Android Chromeなど）で目標の入力、タップ編集、画像クロップ、PNG保存が動作すること
+- スマートフォン（iOS Safari・Android Chromeなど）で目標の入力、タップ編集、画像クロップ、保存用PNGの長押し・共有メニューが動作し、写真アプリ／ギャラリーから画像を選べること
 - 確定したGitHub Pages URLで、フォント・CSS・JSが404にならないこと
 - 対応端末で共有シートから画像を共有できること
 - 非対応端末でPNG画像保存とX投稿画面への遷移ができること

@@ -6,6 +6,8 @@ const buttons={save:$("saveImage"),share:$("shareImage"),shareSave:$("shareSave"
 let state=createWebState(),currentImage=null,editSlot=null,shuffling=false,shuffleTimer=null;
 let revision=0,exportTimer=null,exportBlob=null,exportFile=null,exportRevision=-1,fontsReady=false,handledRevision=0,warningAttached=false;
 let cropSession=null,cropDrag=null,imageGeneration=0,shareBusy=false;
+let photoSession=null;
+const photoDialog=$("photoDialog"),photoImage=$("photoImage");
 const addButton=$("addGoal"),chooseImageButton=$("chooseImage"),cropDialog=$("cropDialog"),cropPreview=$("cropPreview"),cropZoom=$("cropZoom");
 
 // The small grid illustration is decorative; the radio input provides the label.
@@ -67,12 +69,20 @@ function nativeImageShareAvailable(file=exportFile){
   if(!file||typeof navigator.share!=="function"||typeof navigator.canShare!=="function")return false;
   try{return navigator.canShare({files:[file]});}catch{return false;}
 }
+// The handset save flow is intentionally separate from desktop downloads.
+function mobileSavePlatform(){
+  const ua=navigator.userAgent||"";
+  if(/iPhone|iPad|iPod/i.test(ua)||((/Macintosh/i.test(ua)||navigator.platform==="MacIntel")&&navigator.maxTouchPoints>1))return "ios";
+  if(/Android/i.test(ua))return "android";
+  if(navigator.userAgentData?.mobile||(typeof matchMedia==="function"&&matchMedia("(max-width: 860px) and (pointer: coarse)").matches))return "mobile";
+  return "";
+}
 function updateExportControls(){
   const ready=currentExport(),native=ready&&nativeImageShareAvailable();
   buttons.save.disabled=!ready;buttons.share.disabled=!ready||shareBusy;buttons.shareSave.disabled=!ready;
   $("manualX").hidden=!native;$("manualX").disabled=shareBusy;
   $("shareLabel").textContent=ready?(native?"カードをシェア":"Xで投稿する"):"カードをシェア";
-  $("outputNote").textContent=!ready?"画像を準備しています…":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
+  $("outputNote").textContent=!ready?"画像を準備しています…":mobileSavePlatform()?"画像保存は長押し・共有メニューから":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
 }
 function beforeLeave(event){
   if(!warningAttached)return;
@@ -297,26 +307,89 @@ $("cropConfirm").addEventListener("click",()=>{
   closeCrop();message("imageError","");commit();
 });
 
-// Share the pre-rendered PNG directly when the OS and browser support files.
-// Otherwise, deliberately present an image download + X composer fallback.
-function downloadImage(inShareDialog=false){
-  if(!currentExport())return;
-  const url=URL.createObjectURL(exportBlob),link=document.createElement("a");
-  link.href=url;link.download=cardFilename(state);
+// PC: download the existing PNG. Phones/tablets: display an actual HTML image
+// so the browser's own long-press menu can offer its photo-saving action.
+// Websites cannot choose the user's photo-library destination themselves.
+function downloadPng(blob,filename){
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;
   document.body.append(link);link.click();link.remove();
   // Keep the object URL alive long enough for slower mobile download dialogs.
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  handledRevision=revision;updateLeaveWarning();
+}
+function markExportHandled(job){
+  if(job===revision){handledRevision=job;updateLeaveWarning();}
+}
+function downloadImage(inShareDialog=false){
+  if(!currentExport())return;
+  downloadPng(exportBlob,cardFilename(state));markExportHandled(revision);
   if(inShareDialog)message("shareStatus","画像の保存を開始しました。保存後、Xの投稿画面を開いて添付してください。");
   else setOutputStatus("PNG画像の保存を開始しました。");
 }
+function releasePhotoPreview(){
+  if(!photoSession)return;
+  const {url}=photoSession;
+  photoSession=null;
+  photoImage.removeAttribute("src");
+  // The browser may still be saving after the dialog closes.
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function openPhotoSave(inShareDialog=false){
+  if(!currentExport()||photoDialog.open)return;
+  releasePhotoPreview();
+  const platform=mobileSavePlatform(),url=URL.createObjectURL(exportBlob);
+  photoSession={url,blob:exportBlob,file:exportFile,filename:cardFilename(state),job:revision,inShareDialog,busy:false};
+  const canShare=nativeImageShareAvailable(photoSession.file);
+  photoImage.src=url;
+  $("photoInstructions").textContent=platform==="ios"?"画像を長押しして「写真に保存」または「画像を保存」を選んでください。":platform==="android"?"画像を長押しして「画像を保存」または「画像をダウンロード」を選んでください。":"画像を長押しして保存してください。";
+  $("photoHint").textContent=platform==="ios"?(canShare?"長押しで保存できない場合は、共有メニューから「画像を保存」をお試しください。":"保存メニューが出ない場合は、Safariでページを開いてお試しください。"):platform==="android"?"ギャラリーに見つからない場合は、Googleフォトの「コレクション」→「このデバイス上」からダウンロードフォルダをご確認ください。":"保存先は端末・ブラウザによって異なります。";
+  $("photoShare").hidden=!canShare;$("photoShare").disabled=false;
+  $("photoDownload").disabled=false;
+  message("photoStatus","");
+  photoDialog.showModal();
+}
+function saveImage(inShareDialog=false){
+  if(!currentExport())return;
+  if(mobileSavePlatform())openPhotoSave(inShareDialog);
+  else downloadImage(inShareDialog);
+}
+$("photoShare").addEventListener("click",async()=>{
+  const session=photoSession;
+  if(!session||session.busy||!nativeImageShareAvailable(session.file))return;
+  session.busy=true;$("photoShare").disabled=true;$("photoDownload").disabled=true;
+  message("photoStatus","");
+  try{
+    // Image only, with no text or URL, to expose image-saving actions.
+    // Call inside the click handler; do not prepare the PNG asynchronously here.
+    await navigator.share({files:[session.file]});
+    if(photoSession===session)message("photoStatus","写真アプリや保存先で画像が保存されたことをご確認ください。");
+    // The native share API cannot confirm that the user saved to Photos.
+  }catch(error){
+    if(photoSession===session&&error?.name!=="AbortError")message("photoStatus","共有メニューを開けませんでした。画像の長押し、またはファイル保存をお試しください。");
+  }finally{
+    session.busy=false;
+    if(photoSession===session){$("photoShare").disabled=false;$("photoDownload").disabled=false;}
+  }
+});
+$("photoDownload").addEventListener("click",()=>{
+  const session=photoSession;
+  if(!session||session.busy)return;
+  downloadPng(session.blob,session.filename);markExportHandled(session.job);
+  message("photoStatus","ファイルとしてのダウンロードを開始しました。");
+  if(session.inShareDialog)message("shareStatus","画像のダウンロード後、Xの投稿画面を開いて添付してください。");
+});
+$("photoClose").addEventListener("click",()=>photoDialog.close());
+photoDialog.addEventListener("close",()=>{if(!photoDialog.open)releasePhotoPreview()});
+photoDialog.addEventListener("cancel",event=>{event.preventDefault();photoDialog.close()});
+// The existing SNS action still uses native file sharing when supported, or
+// a manual save-and-post flow otherwise.
 function openShareFallback(){
   $("openX").href=xPostUrl(state,location.href);
   message("shareStatus","");
   if(!$("shareDialog").open)$("shareDialog").showModal();
 }
-buttons.save.addEventListener("click",()=>downloadImage());
-buttons.shareSave.addEventListener("click",()=>downloadImage(true));
+buttons.save.addEventListener("click",()=>saveImage());
+buttons.shareSave.addEventListener("click",()=>saveImage(true));
 $("manualX").addEventListener("click",()=>{if(currentExport()&&!shareBusy)openShareFallback()});
 buttons.share.addEventListener("click",async()=>{
   if(!currentExport()||shareBusy)return;
