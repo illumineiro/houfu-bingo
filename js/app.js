@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("card"),newGoal=$("newGoal"),editGoal=$("editGoal");
 const sizeInputs=[...document.querySelectorAll('input[name="cardSize"]')];
 const buttons={save:$("saveImage"),share:$("shareImage"),shareSave:$("shareSave")};
-let state=createWebState(),currentImage=null,editSlot=null,shuffling=false,shuffleTimer=null;
+let state=createWebState(),currentImage=null,editSlot=null;
 let revision=0,exportTimer=null,exportBlob=null,exportFile=null,exportRevision=-1,fontsReady=false,handledRevision=0,warningAttached=false;
 let cropSession=null,cropDrag=null,imageGeneration=0,shareBusy=false;
 let photoSession=null;
@@ -44,26 +44,25 @@ function renderList(){
 }
 function renderUi(){
   const max=state.n*state.n-1,count=state.items.length,complete=count>=max;
-  sizeInputs.forEach(el=>{el.checked=Number(el.value)===state.n;el.disabled=shuffling});
+  sizeInputs.forEach(el=>{el.checked=Number(el.value)===state.n});
   const entryRegion=$("entryRegion"),wasComplete=entryRegion.hidden;
   if(complete&&!wasComplete&&document.activeElement===newGoal)newGoal.blur();
   entryRegion.hidden=complete;
-  newGoal.disabled=shuffling||complete;addButton.disabled=shuffling||complete;
+  newGoal.disabled=complete;addButton.disabled=complete;
   newGoal.placeholder="例：旅行に行く";
   goalMeta(newGoal,"charCount");
   $("goalHint").textContent="スペースで改行（"+(goalRules(state.n).manualLines-1)+"箇所まで）";
   $("goalCount").textContent=count;$("goalMax").textContent=max;
   $("goalTally").setAttribute("aria-label","入力済みの目標 "+count+" / "+max);
   if(wasComplete!==complete)window.dispatchEvent(new Event("houfu:completionchange"));
-  $("shuffle").disabled=shuffling||count<2;
-  $("reset").disabled=shuffling||(!count&&!currentImage&&!newGoal.value);
-  $("imageLabel").textContent=currentImage?"FREE画像を変更":"FREE画像を選択";
+  $("reset").disabled=!count&&!currentImage&&!newGoal.value;
+  $("imageLabel").textContent=currentImage?"FREEマス画像を変更":"FREEマス画像をセット";
   $("imageActions").hidden=!currentImage;
   canvas.setAttribute("aria-label",state.resolutionYear+"年抱負BINGO、"+state.n+"×"+state.n+"、"+count+"項目。登録済みの目標は一覧からも編集できます。");
   renderList();
 }
 function currentExport(){
-  return exportRevision===revision&&exportBlob!==null&&!shuffling;
+  return exportRevision===revision&&exportBlob!==null;
 }
 function nativeImageShareAvailable(file=exportFile){
   if(!file||typeof navigator.share!=="function"||typeof navigator.canShare!=="function")return false;
@@ -82,7 +81,7 @@ function updateExportControls(){
   buttons.save.disabled=!ready;buttons.share.disabled=!ready||shareBusy;buttons.shareSave.disabled=!ready;
   $("manualX").hidden=!native;$("manualX").disabled=shareBusy;
   $("shareLabel").textContent=ready?(native?"カードをシェア":"Xで投稿する"):"カードをシェア";
-  $("outputNote").textContent=!ready?"画像を準備しています…":mobileSavePlatform()?"画像保存は長押し・共有メニューから":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
+  $("outputNote").textContent=!ready?"画像を準備しています…":mobileSavePlatform()?"画像保存はカード画像の長押しから":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
 }
 function beforeLeave(event){
   if(!warningAttached)return;
@@ -118,7 +117,6 @@ function commit(){
   message("sizeError","");renderUi();setOutputStatus("");paintAndPrepare();
 }
 function removeGoal(slot){
-  if(shuffling)return;
   const item=state.items.find(x=>x.slot===slot);
   if(!item)return;
   if(!window.confirm("「"+item.text+"」を削除しますか？"))return;
@@ -127,7 +125,6 @@ function removeGoal(slot){
 }
 $("goalForm").addEventListener("submit",event=>{
   event.preventDefault();
-  if(shuffling)return;
   try{
     const item=newGoalItem(state,newGoal.value);
     state={...state,items:[...state.items,item]};
@@ -137,11 +134,11 @@ $("goalForm").addEventListener("submit",event=>{
 });
 newGoal.addEventListener("input",()=>{
   goalMeta(newGoal,"charCount");inputError(newGoal,"goalError","");
-  $("reset").disabled=shuffling||(!state.items.length&&!currentImage&&!newGoal.value);
+  $("reset").disabled=!state.items.length&&!currentImage&&!newGoal.value;
   updateLeaveWarning();
 });
 for(const el of sizeInputs)el.addEventListener("change",()=>{
-  if(!el.checked||shuffling)return;
+  if(!el.checked)return;
   const n=Number(el.value);
   if(n===state.n)return;
   message("sizeError","");
@@ -156,19 +153,7 @@ for(const el of sizeInputs)el.addEventListener("change",()=>{
     message("sizeError",error.message);
   }
 });
-$("shuffle").addEventListener("click",()=>{
-  if(shuffling||state.items.length<2)return;
-  shuffling=true;state=shuffledWebState(state);
-  $("shuffleMask").hidden=false;
-  commit();
-  const reduced=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  shuffleTimer=setTimeout(()=>{
-    shuffling=false;$("shuffleMask").hidden=true;
-    renderUi();updateExportControls();
-  },reduced?30:620);
-});
 $("reset").addEventListener("click",()=>{
-  if(shuffling)return;
   if(!window.confirm("入力した目標とFREE画像をすべてリセットしますか？"))return;
   const size=state.n;
   imageGeneration++;currentImage=null;cropSession=null;newGoal.value="";
@@ -177,7 +162,6 @@ $("reset").addEventListener("click",()=>{
   commit();newGoal.focus();
 });
 function openEdit(slot){
-  if(shuffling)return;
   const item=state.items.find(x=>x.slot===slot);
   if(!item)return;
   editSlot=slot;editGoal.value=item.text;goalMeta(editGoal,"editCount");inputError(editGoal,"editError","");
@@ -200,7 +184,6 @@ editGoal.addEventListener("input",()=>{goalMeta(editGoal,"editCount");inputError
 $("editCancel").addEventListener("click",closeEdit);
 $("editDialog").addEventListener("cancel",event=>{event.preventDefault();closeEdit()});
 canvas.addEventListener("click",event=>{
-  if(shuffling)return;
   const slot=cellAt(canvas,event,state.n);
   if(slot<0)return;
   if(slot===center(state.n)){if(currentImage)openCrop(currentImage,state.imageCrop);else $("imageFile").click();return;}
@@ -341,8 +324,7 @@ function openPhotoSave(inShareDialog=false){
   photoSession={url,blob:exportBlob,file:exportFile,filename:cardFilename(state),job:revision,inShareDialog,busy:false};
   const canShare=nativeImageShareAvailable(photoSession.file);
   photoImage.src=url;
-  $("photoInstructions").textContent=platform==="ios"?"画像を長押しして「写真に保存」または「画像を保存」を選んでください。":platform==="android"?"画像を長押しして「画像を保存」または「画像をダウンロード」を選んでください。":"画像を長押しして保存してください。";
-  $("photoHint").textContent=platform==="ios"?(canShare?"長押しで保存できない場合は、共有メニューから「画像を保存」をお試しください。":"保存メニューが出ない場合は、Safariでページを開いてお試しください。"):platform==="android"?"ギャラリーに見つからない場合は、Googleフォトの「コレクション」→「このデバイス上」からダウンロードフォルダをご確認ください。":"保存先は端末・ブラウザによって異なります。";
+  $("photoHint").textContent=platform==="ios"?(canShare?"長押しで保存できない場合は、下の保存方法をお試しください。":"保存メニューが出ない場合は、Safariでページを開いてお試しください。"):platform==="android"?"ギャラリーに見つからない場合は、Googleフォトの「コレクション」→「このデバイス上」からダウンロードフォルダをご確認ください。":"保存先は端末・ブラウザによって異なります。";
   $("photoShare").hidden=!canShare;$("photoShare").disabled=false;
   $("photoDownload").disabled=false;
   message("photoStatus","");
@@ -384,7 +366,7 @@ photoDialog.addEventListener("cancel",event=>{event.preventDefault();photoDialog
 // The existing SNS action still uses native file sharing when supported, or
 // a manual save-and-post flow otherwise.
 function openShareFallback(){
-  $("openX").href=xPostUrl(state,location.href);
+  $("openX").href=xPostUrl(state);
   message("shareStatus","");
   if(!$("shareDialog").open)$("shareDialog").showModal();
 }
@@ -394,7 +376,7 @@ $("manualX").addEventListener("click",()=>{if(currentExport()&&!shareBusy)openSh
 buttons.share.addEventListener("click",async()=>{
   if(!currentExport()||shareBusy)return;
   if(!nativeImageShareAvailable()){openShareFallback();return;}
-  const job=revision,files=[exportFile],full={files,text:shareText(state,location.href)};
+  const job=revision,files=[exportFile],full={files,text:shareText(state)};
   let payload={files};
   try{if(navigator.canShare(full))payload=full;}catch{}
   shareBusy=true;buttons.share.disabled=true;

@@ -1,7 +1,7 @@
 /* Responsive presentation only; move the original elements, never copies.
  * Before completion the sticky area contains preview + entry. At completion
  * it contains preview + save/share controls instead. Size selection precedes
- * the sticky area and scrolls normally. */
+ * the sticky area and scrolls normally, together with FREE image settings. */
 (() => {
   "use strict";
   const dock=document.getElementById("mobileDock");
@@ -10,7 +10,6 @@
   const output=document.getElementById("outputRegion");
   const compose=document.getElementById("composePanel");
   const previewPanel=document.getElementById("previewPanel");
-  const tools=document.getElementById("cardTools");
   const breakpoint=window.matchMedia("(max-width: 860px)");
   let frame=0,mobile=false;
   function updateViewport(){
@@ -38,10 +37,12 @@
       // Keep the hidden form in its dock, and move the single output region
       // below the canvas so it follows the completed card while scrolling.
       if(output.parentElement!==dock)dock.append(output);
+      previewPanel.hidden=true;
       dock.classList.add("is-complete");
       dock.setAttribute("aria-label","完成したカードと画像の保存・共有");
     }else{
       if(output.parentElement!==previewPanel)previewPanel.append(output);
+      previewPanel.hidden=false;
       dock.classList.remove("is-complete");
       dock.setAttribute("aria-label","カードプレビューと目標入力");
     }
@@ -62,8 +63,9 @@
       placeCompletionControls();
     }else{
       compose.append(entry);
-      previewPanel.insertBefore(preview,tools);
       if(output.parentElement!==previewPanel)previewPanel.append(output);
+      previewPanel.insertBefore(preview,output);
+      previewPanel.hidden=false;
       dock.hidden=true;
       dock.classList.remove("compact","is-complete");
       dock.style.removeProperty("--mobile-preview-height");

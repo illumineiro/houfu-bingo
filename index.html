@@ -19,11 +19,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>抱負ビンゴ｜新年の抱負ビンゴカードメーカー</title>
 <link rel="icon" type="image/png" href="./assets/favicon.png">
-<link rel="stylesheet" href="./style.css?v=20261230-photo-save">
+<link rel="stylesheet" href="./style.css?v=20261230-share-layout">
 <script defer src="./js/card-renderer.js"></script>
-<script defer src="./js/model.js"></script>
-<script defer src="./js/app.js?v=20261230-photo-save"></script>
-<script defer src="./js/mobile-layout.js"></script>
+<script defer src="./js/model.js?v=20261230-share-layout"></script>
+<script defer src="./js/app.js?v=20261230-share-layout"></script>
+<script defer src="./js/mobile-layout.js?v=20261230-share-layout"></script>
 </head>
 <body>
 <header class="site-header">
@@ -48,6 +48,12 @@
       </div>
     </fieldset>
     <p id="sizeError" class="error-text" role="alert" hidden></p>
+    <div class="card-tools" id="cardTools">
+      <button id="chooseImage" class="button secondary" type="button"><span class="image-icon" aria-hidden="true"></span><span id="imageLabel">FREEマス画像をセット</span></button>
+      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div id="imageActions" class="image-actions" hidden><button type="button" class="text-button" id="editCrop">画像の範囲調整</button><button type="button" class="text-button danger" id="removeImage">画像を削除</button></div>
+    <p id="imageError" class="error-text" role="alert" hidden></p>
     <div id="entryRegion" class="entry-region">
       <div class="entry-heading">
         <p class="entry-intro">今年やりたいことを、1つずつ入力しよう。</p>
@@ -69,25 +75,15 @@
     <div id="previewRegion" class="preview-region">
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="card" width="900" height="1080" aria-label="作成中のビンゴカード。目標は登録済みの目標一覧からも編集できます"></canvas>
-      <div id="shuffleMask" class="shuffle-mask" hidden aria-hidden="true">
-        <div class="shuffle-card"><div class="shuffle-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>シャッフル中…</strong></div>
-      </div>
     </div>
       <div class="preview-caption">
         <span>マスをタップして編集できます</span>
         <span class="resolution">900 × 1080 px</span>
       </div>
     </div>
-    <div class="card-tools" id="cardTools">
-      <button id="shuffle" class="button secondary" type="button" disabled><span aria-hidden="true" class="tool-icon">⤨</span>シャッフル</button>
-      <button id="chooseImage" class="button secondary" type="button"><span class="image-icon" aria-hidden="true"></span><span id="imageLabel">FREE画像を選択</span></button>
-      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-    </div>
-    <div id="imageActions" class="image-actions" hidden><button type="button" class="text-button" id="editCrop">画像の範囲調整</button><button type="button" class="text-button danger" id="removeImage">画像を削除</button></div>
-    <p id="imageError" class="error-text" role="alert" hidden></p>
     <div id="outputRegion" class="output-region">
     <div class="output-actions">
-      <button id="saveImage" class="button primary output-button" type="button" disabled><span class="download-icon" aria-hidden="true"></span>PNG画像を保存</button>
+      <button id="saveImage" class="button primary output-button" type="button" disabled><span class="download-icon" aria-hidden="true"></span>画像を保存</button>
       <button id="shareImage" class="button dark output-button" type="button" disabled><span class="share-icon" aria-hidden="true"><i></i><i></i><i></i></span><span id="shareLabel">カードをシェア</span></button>
     </div>
     <p class="output-note" id="outputNote">カードの画像を保存してSNSに投稿できます</p>
@@ -131,19 +127,21 @@
 <dialog id="shareDialog" class="dialog" aria-labelledby="shareTitle">
   <div class="dialog-head"><span class="section-icon spark-icon" aria-hidden="true">✦</span><div><h2 id="shareTitle">Xにカードを投稿</h2><p class="section-description">画像を保存して、投稿に添付してください。</p></div></div>
   <ol class="share-steps">
-    <li><div><strong>まず、ビンゴカードの画像を保存</strong><button id="shareSave" class="button primary" type="button"><span class="download-icon" aria-hidden="true"></span>PNG画像を保存</button></div></li>
+    <li><div><strong>まず、ビンゴカードの画像を保存</strong><button id="shareSave" class="button primary" type="button"><span class="download-icon" aria-hidden="true"></span>画像を保存</button></div></li>
     <li><div><strong>Xの投稿画面を開く</strong><p>保存した画像を添付して投稿しましょう。</p><a id="openX" class="button dark" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く <span aria-hidden="true">↗</span></a></div></li>
   </ol>
   <p id="shareStatus" role="status" class="output-status" hidden></p>
   <button id="shareClose" class="button secondary full" type="button">閉じる</button>
 </dialog>
-<dialog id="photoDialog" class="dialog photo-dialog" aria-labelledby="photoTitle" aria-describedby="photoInstructions">
-  <div class="dialog-head"><span class="section-icon spark-icon" aria-hidden="true">✦</span><div><h2 id="photoTitle">画像を保存</h2><p class="section-description" id="photoInstructions">画像を長押しして保存してください。</p></div></div>
+<dialog id="photoDialog" class="dialog photo-dialog" aria-labelledby="photoTitle">
   <div class="photo-preview"><img id="photoImage" alt="保存用のビンゴカード画像（900×1080ピクセル）" width="900" height="1080"></div>
+  <h2 id="photoTitle" class="photo-title" tabindex="-1" autofocus>カード画像を長押しして保存</h2>
   <p id="photoHint" class="photo-hint"></p>
-  <button id="photoShare" class="button primary full" type="button" hidden><span class="share-icon" aria-hidden="true"><i></i><i></i><i></i></span>共有メニューから保存</button>
+  <div class="photo-alternatives">
+    <button id="photoShare" class="text-button photo-alternative" type="button" hidden>共有メニューから保存</button>
+    <button id="photoDownload" class="text-button photo-alternative" type="button">ファイルとしてダウンロード</button>
+  </div>
   <p id="photoStatus" class="output-status" role="status" aria-live="polite" hidden></p>
-  <button id="photoDownload" class="text-button photo-download" type="button">ファイルとしてダウンロード</button>
   <button id="photoClose" class="button secondary full" type="button">閉じる</button>
 </dialog>
 </body>

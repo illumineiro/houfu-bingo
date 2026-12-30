@@ -23,21 +23,13 @@ function resizeWebState(state,n){
   const slots=shuffle(Array.from({length:n*n},(_,i)=>i).filter(i=>i!==center(n)));
   return {...state,n,items:remaining.map((item,i)=>({...item,slot:slots[i],done:false}))};
 }
-function shuffledWebState(state){
-  if(state.items.length<2)return state;
-  const slots=shuffleSlots(state);
-  return {...state,items:state.items.map((item,i)=>({...item,slot:slots[i]}))};
+const SHARE_PAGE_URL="https://illumineiro.github.io/houfu-bingo/";
+function shareText(state){
+  return "#"+state.resolutionYear+"年抱負ビンゴ\n"+SHARE_PAGE_URL;
 }
-function publicPageUrl(href){
-  try{const u=new URL(href);if(!["http:","https:"].includes(u.protocol))return "";u.search="";u.hash="";return u.href;}catch{return "";}
-}
-function shareText(state,href){
-  const url=publicPageUrl(href);
-  return state.resolutionYear+"年の抱負をビンゴカードにしてみました！\n#抱負ビンゴ #"+state.resolutionYear+"年の抱負"+(url?"\n"+url:"");
-}
-function xPostUrl(state,href){
+function xPostUrl(state){
   const u=new URL("https://x.com/intent/tweet");
-  u.searchParams.set("text",shareText(state,href));
+  u.searchParams.set("text",shareText(state));
   return u.href;
 }
 function cardFilename(state){return "houfu-bingo-"+state.resolutionYear+"-"+state.n+"x"+state.n+".png";}
