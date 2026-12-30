@@ -80,7 +80,7 @@ function updateExportControls(){
   const ready=currentExport(),native=ready&&nativeImageShareAvailable();
   buttons.save.disabled=!ready;buttons.share.disabled=!ready||shareBusy;buttons.shareSave.disabled=!ready;
   $("manualX").hidden=!native;$("manualX").disabled=shareBusy;
-  $("shareLabel").textContent=ready?(native?"カードをシェア":"Xで投稿する"):"カードをシェア";
+  $("shareLabel").textContent="SNSに投稿";
   $("outputNote").textContent=!ready?"画像を準備しています…":mobileSavePlatform()?"画像保存はカード画像の長押しから":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
 }
 function beforeLeave(event){
