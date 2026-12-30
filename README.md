@@ -1,8 +1,9 @@
-# 抱負ビンゴ Web版 v1.0.0
+# 抱負ビンゴメーカー Web版 v1.0.0
 
 新年の抱負をビンゴカードにして、SNSに投稿できる無料のWebツールです。
 
-Created by 依琉海ネイロ  
+Created by 依琉海ネイロ
+X： https://x.com/illumineiro
 BOOTH: https://illumineiro.booth.pm/
 
 ## 使い方
@@ -37,40 +38,6 @@ BOOTH: https://illumineiro.booth.pm/
 - X APIの認証やアクセストークンは不要です。Web Share APIはHTTPS等のセキュアコンテキストで、ファイル共有に対応している環境に限られます。
 - 画像の保存先や共有画面の挙動はブラウザ・OSによって異なります。スマートフォンでは画像がプレビューとして開く場合もあります。
 
-## GitHub Pagesでの公開
-
-このフォルダにはビルド不要の公開用ファイルが入っています。
-
-1. GitHubで新しい公開用リポジトリ（例：houfu-bingo）を作成します。
-2. このZIPを解凍し、解凍したフォルダの**中身**をリポジトリのルートにアップロード／コミットします。
-3. リポジトリの Settings → Pages に進みます。
-4. Build and deployment の Source で Deploy from a branch を選択し、main / (root) を指定して保存します。
-5. 公開URL：https://illumineiro.github.io/houfu-bingo/ でアクセスします。
-
-サブディレクトリ公開に対応するよう、HTML・CSS・JS内のアセット参照は相対パスにしています。
-Node.js・npm・サーバー側コードは不要です。本サービスは無料の静的Webツールとして公開してください。
-
-### SNSのリンクプレビュー設定（設定済み）
-
-assets/og-card.png（1200×630px）のOGP用画像を同梱しています。
-index.html の head 内には公開URLに対応する以下のOGP設定を追加済みです。
-
-    <meta property="og:url" content="https://illumineiro.github.io/houfu-bingo/">
-    <meta property="og:image" content="https://illumineiro.github.io/houfu-bingo/assets/og-card.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:image" content="https://illumineiro.github.io/houfu-bingo/assets/og-card.png">
-
-OGP画像はサービス紹介用の固定画像（2027年のサンプル）です。翌年以降は必要に応じて差し替えてください。利用者が作成した個別のカード画像はサーバーへアップロードしません。
-
-### ローカル確認
-
-ブラウザで index.html を開くか、フォルダ内で以下のコマンドを実行してください（Python 3を利用する場合）。
-
-    python -m http.server 8000
-
-http://localhost:8000/ で確認できます。ただし、実際のファイル共有、スマートフォンでの保存、Xアプリへの受け渡しは、HTTPSで公開後に対象端末でテストしてください。
-
 ## ファイル構成
 
 - index.html: Web版画面
@@ -92,11 +59,3 @@ http://localhost:8000/ で確認できます。ただし、実際のファイル
 
 フォントはローカル同梱です。各SIL Open Font Licenseの原文は assets/fonts/ に収録しています。
 
-## 公開前チェックリスト
-
-- スマートフォン（iOS Safari・Android Chromeなど）で目標の入力、タップ編集、画像クロップ、保存用PNGの長押し・共有メニューが動作し、写真アプリ／ギャラリーから画像を選べること
-- 確定したGitHub Pages URLで、フォント・CSS・JSが404にならないこと
-- 対応端末で共有シートから画像を共有できること
-- 非対応端末でPNG画像保存とX投稿画面への遷移ができること
-- 公開URLとOGPの表示が正しいこと
-- BOOTHリンクのリンク先が正しいこと
