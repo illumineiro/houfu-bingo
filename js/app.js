@@ -81,7 +81,7 @@ function updateExportControls(){
   buttons.save.disabled=!ready;buttons.share.disabled=!ready||shareBusy;buttons.shareSave.disabled=!ready;
   $("manualX").hidden=!native;$("manualX").disabled=shareBusy;
   $("shareLabel").textContent="SNSに投稿";
-  $("outputNote").textContent=!ready?"画像を準備しています…":mobileSavePlatform()?"画像保存はカード画像の長押しから":native?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
+  $("outputNote").textContent=!ready?"画像を準備しています…":(mobileSavePlatform()||native)?"共有先からXなどのアプリを選べます":"画像を保存して、Xの投稿画面から添付できます";
 }
 function beforeLeave(event){
   if(!warningAttached)return;
